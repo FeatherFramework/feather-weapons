@@ -22,10 +22,9 @@ jobs:
       # Pin integration sources so unrelated upstream pushes cannot change a run.
       - uses: actions/checkout@v4
         with:
-          # Immutable Inventory 0.18.0 knife/specialty ammunition implementation.
-          # Pending source push: repin to the verified Inventory 0.19.0 cleanup commit.
+          # Verified pushed Inventory 0.19.0 catalog/defaults implementation.
           repository: JusCampin/feather-inventory
-          ref: f589667aa92fb3d545444ed9897f18a678f0dbba
+          ref: 93b0de03422c3dc1c75f6d2f2c8e0996f9284a30
           path: feather-inventory
           persist-credentials: false
       - uses: actions/checkout@v4
