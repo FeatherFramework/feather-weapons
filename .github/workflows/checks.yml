@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Immutable Inventory 0.18.0 knife/specialty ammunition implementation.
+          # Pending source push: repin to the verified Inventory 0.19.0 cleanup commit.
           repository: JusCampin/feather-inventory
           ref: f589667aa92fb3d545444ed9897f18a678f0dbba
           path: feather-inventory
@@ -41,7 +42,18 @@ jobs:
           python-version: '3.12'
       - name: Install Lua test runtime
         run: python -m pip install lupa==2.8
+      - name: Verify paired Inventory release contract
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          root = Path('../feather-inventory')
+          version = json.loads((root / 'web/package.json').read_text())['version']
+          assert tuple(map(int, version.split('.'))) >= (0, 19, 0), 'Update the CI pin to the pushed Inventory 0.19.0 implementation.'
+          assert (root / 'server/services/weapon_catalog_sync.lua').is_file(), 'Paired Inventory must provide Weapons catalog synchronization.'
       - name: Verify Lua regressions and runtime syntax
         run: python tests/run_lua.py
+      - name: Verify generated item installer
+        run: python scripts/build_item_catalog.py --check
       - name: Verify JavaScript contracts
-        run: node --test tests/*.test.mjs
+        run: node tests/run_js.mjs
