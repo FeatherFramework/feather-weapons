@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           root = Path('../feather-inventory')
           version = json.loads((root / 'web/package.json').read_text())['version']
-          assert tuple(map(int, version.split('.'))) >= (0, 19, 0), 'Update the CI pin to the pushed Inventory 0.19.0 implementation.'
+          assert tuple(map(int, version.split('.'))) >= (0, 20, 0), 'Update the CI pin to the pushed Inventory 0.20.0 implementation.'
           assert (root / 'server/services/weapon_catalog_sync.lua').is_file(), 'Paired Inventory must provide Weapons catalog synchronization.'
       - name: Verify Lua regressions and runtime syntax
         run: python tests/run_lua.py
