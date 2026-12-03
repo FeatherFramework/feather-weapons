@@ -1,6 +1,7 @@
 """Generate the fresh-install SQL from the runtime item catalog."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -10,6 +11,19 @@ catalog = json.loads((root / 'data/item_catalog.json').read_text())
 assert catalog['version'] == 1
 rows = catalog['items']
 assert len({row['name'] for row in rows}) == len(rows)
+
+# Shop menus use definition labels; Inventory uses this catalog. Reject drift
+# before generating/checking SQL so the two surfaces keep the same item names.
+by_name = {row['name']: row for row in rows}
+for group in ('weapons', 'ammunition', 'attachments'):
+    source = (root / 'shared/definitions' / (group + '.lua')).read_text()
+    labels = re.findall(r'itemName\s*=\s*"([^"]+)"\s*,\s*label\s*=\s*"([^"]+)"', source)
+    assert labels, 'No definition labels found: ' + group
+    for name, label in labels:
+        assert by_name[name]['display_name'] == label, 'Catalog/definition name mismatch: ' + name
+for row in rows:
+    assert row['display_name'].strip() == row['display_name'] and row['display_name']
+    assert row['description'].strip() == row['description'] and row['description'].endswith('.')
 
 def literal(value):
     if isinstance(value, str):
