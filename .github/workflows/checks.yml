@@ -22,9 +22,9 @@ jobs:
       # Pin integration sources so unrelated upstream pushes cannot change a run.
       - uses: actions/checkout@v4
         with:
-          # Verified pushed Inventory 0.20.0 basket/utility implementation.
+          # Inventory 0.23.0 volatile throwable ledger implementation.
           repository: JusCampin/feather-inventory
-          ref: af787fd0f34fa30f0e0a4d967f2b8832b93f215d
+          ref: 64c0c50e76b415f05197a5491b1df66946cb2e67
           path: feather-inventory
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           root = Path('../feather-inventory')
           version = json.loads((root / 'web/package.json').read_text())['version']
-          assert tuple(map(int, version.split('.'))) >= (0, 20, 0), 'Update the CI pin to the pushed Inventory 0.20.0 implementation.'
+          assert tuple(map(int, version.split('.'))) >= (0, 23, 0), 'Update the CI pin to Inventory 0.23.0 or later.'
           assert (root / 'server/services/weapon_catalog_sync.lua').is_file(), 'Paired Inventory must provide Weapons catalog synchronization.'
       - name: Verify Lua regressions and runtime syntax
         run: python tests/run_lua.py
